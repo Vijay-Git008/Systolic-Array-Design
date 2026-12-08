@@ -26,19 +26,14 @@ The aim is to demonstrate how a parallel multiply-accumulate datapath can be int
 
 The accelerator calculates the product of two 3×3 matrices:
 
-\[
-C = A \times B
-\]
+C = A × B
 
-Each output element is calculated as a dot product of one row of matrix **A** and one column of matrix **B**:
+Each output element is calculated as the dot product of one row
+of matrix A and one column of matrix B:
 
-\[
-C_{ij} = \sum_{k=0}^{2} A_{ik} \times B_{kj}
-\]
-
-Instead of calculating all nine output elements using one shared multiply-accumulate unit, the design uses **nine Processing Elements arranged in a 3×3 grid**. Each PE is responsible for one output element and performs multiply-accumulate (MAC) operations as operands move through the array.
-
-The complete design accepts two packed matrix inputs and a `start` request. The input feeder arranges the operands into the required time-skewed streams, the systolic array performs the computation, the controller manages the operation, and the output-capture module packs the nine results into a single output bus.
+C[i][j] = (A[i][0] × B[0][j])
+        + (A[i][1] × B[1][j])
+        + (A[i][2] × B[2][j])
 
 ### Design specifications
 
@@ -241,13 +236,15 @@ For this packing convention:
 
 The same byte ordering is used for `B_in`.
 
-For example, the matrix
+For example, the matrix:
 
-\[
-A = \begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}
-\]
+A =
+| 1  2  3 |
+| 4  5  6 |
+| 7  8  9 |
 
 is packed in Verilog as:
+
 
 ```verilog
 A_in = {
@@ -293,30 +290,24 @@ Each 20-bit slice contains the two's-complement bit pattern of its signed result
 
 For a simple demonstration, use the following matrices:
 
-\[
-A = \begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}
-\qquad
-B = \begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}
-\]
+A =
+| 1  2  3 |
+| 4  5  6 |
+| 7  8  9 |
 
-The output is:
-
-\[
-C = A \times B =
-\begin{bmatrix}
-30&36&42\\
-66&81&96\\
-102&126&150
-\end{bmatrix}
-\]
+B =
+| 1  2  3 |
+| 4  5  6 |
+| 7  8  9 |
 
 For example, the first output element is calculated as:
 
-\[
-C_{00} = (1\times1) + (2\times4) + (3\times7) = 30
-\]
+C[0][0] = (1 × 1) + (2 × 4) + (3 × 7)
+        = 1 + 8 + 21
+        = 30
 
-The remaining eight PEs perform the corresponding row-by-column dot products.
+The remaining eight PEs perform the corresponding
+row-by-column dot products.
 
 **Expected result for this test case:**
 
